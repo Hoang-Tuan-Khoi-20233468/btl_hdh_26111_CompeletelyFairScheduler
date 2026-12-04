@@ -110,7 +110,59 @@ update_vruntime(struct proc *p)
   update_min_vruntime(p);
   release(&cfs_rq.lock);
 }
+// Cần giữ cfs_rq.lock. p đã được gỡ khỏi cây (đang chuẩn bị chạy).
+static uint64
+cfs_calc_slice(struct proc *p)
+{
+  uint64 nr = cfs_rq.nr_running + 1;
 
+  uint64 period = TARGET_LATENCY;
+
+  if (nr * MIN_GRANULARITY > period)
+    period = nr * MIN_GRANULARITY;
+
+  uint64 total_weight = cfs_rq.load_weight + p->weight;
+
+  if (total_weight == 0)
+    return MIN_GRANULARITY;
+
+  uint64 slice = period * p->weight / total_weight;
+
+  if (slice < MIN_GRANULARITY)
+    slice = MIN_GRANULARITY;
+
+  return slice;
+}
+// Gọi mỗi tick sau update_vruntime(). 1 = p nên nhường CPU.
+int
+cfs_should_resched(struct proc *p)
+{
+  struct rb_node *min;
+  int should_resched = 0;
+
+  if (p == 0 || p->state != RUNNING)
+    return 0;
+
+  acquire(&cfs_rq.lock);
+
+  min = rb_min(&cfs_rq);
+
+  if (min != 0) {
+    // Tiến trình trong hàng đợi có vruntime nhỏ hơn
+    // tiến trình đang chạy.
+    if (min->vruntime < p->vruntime) {
+      should_resched = 1;
+    }
+    // Nếu không, kiểm tra time slice.
+    else if (p->runtime_ticks - p->start_tick >= p->time_slice) {
+      should_resched = 1;
+    }
+  }
+
+  release(&cfs_rq.lock);
+
+  return should_resched;
+}
 void
 proc_mapstacks(pagetable_t kpgtbl)
 {
@@ -155,6 +207,7 @@ cfs_enqueue(struct proc *p)
   p->cfs_node.vruntime = p->vruntime;
   acquire(&cfs_rq.lock);
   rb_insert(&cfs_rq, &p->cfs_node);
+  cfs_rq.load_weight += p->weight;
   release(&cfs_rq.lock);
 }
 
@@ -163,10 +216,11 @@ cfs_enqueue(struct proc *p)
 static void __attribute__((unused))
 cfs_dequeue(struct proc *p)
 {
-  if (!holding(&p->lock))
-    panic("cfs_dequeue: p->lock");
   acquire(&cfs_rq.lock);
-  rb_delete(&cfs_rq, &p->cfs_node);
+  if (p->cfs_node.on_rq) {
+    rb_delete(&cfs_rq, &p->cfs_node);
+    cfs_rq.load_weight -= p->weight;
+  }
   release(&cfs_rq.lock);
 }
 // Must be called with interrupts disabled,
@@ -608,6 +662,10 @@ scheduler(void)
     // Kiểm tra lại vì giữa Pha 1 và Pha 2 một CPU khác có thể đã lấy mất p
     if (p->state == RUNNABLE && p->cfs_node.on_rq) {
       rb_delete(&cfs_rq, &p->cfs_node);
+      cfs_rq.load_weight -= p->weight;
+      p->time_slice = cfs_calc_slice(p);
+      p->start_tick = p->runtime_ticks;
+
       p->state = RUNNING;
       update_min_vruntime(p);
       release(&cfs_rq.lock);
