@@ -104,6 +104,8 @@ extern uint64 sys_mkdir(void);
 extern uint64 sys_close(void);
 extern uint64 sys_sync(void);
 extern uint64 sys_setnice(void);
+extern uint64 sys_getvruntime(void);
+extern uint64 sys_freepages(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -132,6 +134,8 @@ static uint64 (*syscalls[])(void) = {
   [SYS_close]   = sys_close,
   [SYS_sync]    = sys_sync,
   [SYS_setnice] = sys_setnice,
+  [SYS_getvruntime] = sys_getvruntime,
+  [SYS_freepages] sys_freepages,
   // clang-format on
 };
 
@@ -150,4 +154,15 @@ syscall(void)
     printk("%d %s: unknown sys call %d\n", p->pid, p->name, num);
     p->trapframe->a0 = -1;
   }
+}
+
+uint64
+sys_getvruntime(void)
+{
+  struct proc *p = myproc();
+  uint64 vr;
+  acquire(&p->lock);
+  vr = p->vruntime;
+  release(&p->lock);
+  return vr;
 }
