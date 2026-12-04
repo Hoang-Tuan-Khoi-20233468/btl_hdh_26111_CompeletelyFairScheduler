@@ -1,0 +1,11 @@
+label,cpus,hogs,ticks,limit,rep,status,samples,max_latency,avg_x10
+cfs_slice_60_c4,4,60,300,10,1,PASS,272,1,10
+cfs_slice_60_c4,4,60,300,10,2,PASS,283,1,10
+cfs_slice_60_c4,4,60,300,10,3,PASS,285,1,10
+cfs_slice_60_c4,4,60,300,10,4,PASS,285,1,10
+cfs_slice_60_c4,4,60,300,10,5,FAIL,272,29,11
+cfs_slice_60_c4,4,60,300,10,6,PASS,277,1,10
+cfs_slice_60_c4,4,60,300,10,7,PASS,285,1,10
+cfs_slice_60_c4,4,60,300,10,8,PASS,271,1,10
+cfs_slice_60_c4,4,60,300,10,9,PASS,285,1,10
+cfs_slice_60_c4,4,60,300,10,10,PASS,285,1,10
