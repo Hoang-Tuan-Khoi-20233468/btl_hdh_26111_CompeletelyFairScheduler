@@ -157,7 +157,7 @@ UPROGS=\
 	$U/_testnice\
 	$U/_freetest\
 	$U/_projecttests\
-	grep -n "_projecttests\|_sharetest" Makefile$U/_sharetest\
+	$U/_sharetest\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
