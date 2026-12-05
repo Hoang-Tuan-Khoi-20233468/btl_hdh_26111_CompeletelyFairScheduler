@@ -157,6 +157,7 @@ UPROGS=\
 	$U/_testnice\
 	$U/_freetest\
 	$U/_projecttests\
+	$U/_sharetest\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

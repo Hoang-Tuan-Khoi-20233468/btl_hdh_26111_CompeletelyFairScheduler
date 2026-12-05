@@ -470,7 +470,7 @@ def main():
     st.add_argument("--out", required=True)
     st.add_argument("--reps", type=int, default=10, help="mac dinh 10 lan")
     st.add_argument("--hogs", type=int, default=50)
-    st.add_argument("--ticks", type=int, default=100)
+    st.add_argument("--ticks", type=int, default=300)
     st.add_argument("--limit", type=int, default=10,
                     help="do tre danh thuc toi da cho phep (tick)")
     st.add_argument("--cpus", type=int, nargs="+", default=[1, 4])
