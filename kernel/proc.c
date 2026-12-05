@@ -9,7 +9,7 @@
 #define NICE_0_LOAD    1024ULL
 #define VRUNTIME_SCALE 1024ULL
 // Thưởng tối đa 1 tick chuẩn (1024) cho tiến trình ngủ dậy để vẫn phản hồi nhanh nhưng không chiếm dụng CPU
-#define SLEEPER_BONUS (NICE_0_LOAD * VRUNTIME_SCALE)
+#define SLEEPER_BONUS NICE_0_LOAD
 
 struct cpu cpus[NCPU];
 
