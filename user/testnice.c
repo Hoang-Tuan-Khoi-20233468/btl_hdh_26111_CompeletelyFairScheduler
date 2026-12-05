@@ -221,7 +221,7 @@ test_sleeper_adjustment(void)
   uint64 sleeper_data[2] = {0, 0};
 
   if (read(sleeper_pipe[0], sleeper_data, sizeof(sleeper_data)) !=
-          sizeof(sleeper_data) ||
+        sizeof(sleeper_data) ||
       read(hog_pipe[0], &hog_vr, sizeof(hog_vr)) != sizeof(hog_vr)) {
     printf("[FAIL] Loi doc du lieu sleeper test\n");
     exit(1);
