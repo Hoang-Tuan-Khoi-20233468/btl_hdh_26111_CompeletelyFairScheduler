@@ -46,3 +46,4 @@ entry("sync");
 entry("setnice");
 entry("getvruntime");
 entry("freepages");
+entry("cfsinfo");

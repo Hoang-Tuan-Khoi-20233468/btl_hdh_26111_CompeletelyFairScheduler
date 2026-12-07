@@ -934,3 +934,41 @@ procdump(void)
     printk("\n");
   }
 }
+
+// In trạng thái hàng đợi CFS và các tiến trình ra console (gỡ lỗi và demo).
+// Không giữ khoá để không làm treo kernel khi đang gỡ lỗi (giống procdump),
+// nên số liệu có thể lệch nhẹ nếu bộ lập lịch đang chạy.
+// Trả về số tiến trình đang nằm trên cây (nr_running).
+int
+cfsdump(void)
+{
+  static char *states[] = {
+    // clang-format off
+    [UNUSED]    = "unused",
+    [USED]      = "used",
+    [SLEEPING]  = "sleep ",
+    [RUNNABLE]  = "runble",
+    [RUNNING]   = "run   ",
+    [ZOMBIE]    = "zombie"
+    // clang-format on
+  };
+  struct proc *p;
+  char *state;
+
+  printk("\ncfs_rq: nr_running=%d load_weight=%d min_vruntime=%d\n",
+         (int)cfs_rq.nr_running,
+         (int)cfs_rq.load_weight,
+         (int)cfs_rq.min_vruntime);
+  printk("pid state  nice weight vruntime slice name\n");
+  for (p = proc; p < &proc[NPROC]; p++) {
+    if (p->state == UNUSED)
+      continue;
+    if (p->state >= 0 && p->state < NELEM(states) && states[p->state])
+      state = states[p->state];
+    else
+      state = "???";
+    printk("%d %s %d %d %d %d %s\n", p->pid, state, p->nice,
+           (int)p->weight, (int)p->vruntime, (int)p->time_slice, p->name);
+  }
+  return (int)cfs_rq.nr_running;
+}

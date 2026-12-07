@@ -24,3 +24,4 @@
 #define SYS_setnice     23
 #define SYS_getvruntime 24
 #define SYS_freepages   25
+#define SYS_cfsinfo 26

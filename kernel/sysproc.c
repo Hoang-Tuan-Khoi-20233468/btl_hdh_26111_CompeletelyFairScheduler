@@ -133,3 +133,9 @@ sys_freepages(void)
 {
   return kfreepages();
 }
+
+uint64
+sys_cfsinfo(void)
+{
+  return cfsdump();
+}
