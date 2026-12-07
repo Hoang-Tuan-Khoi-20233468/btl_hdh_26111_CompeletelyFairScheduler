@@ -47,3 +47,4 @@ entry("setnice");
 entry("getvruntime");
 entry("freepages");
 entry("getrqstats");
+entry("cfsinfo");
