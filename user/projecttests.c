@@ -200,14 +200,15 @@ test_rq_invariants(void)
     return;
   }
 
-  // Pha 3: Sau khi moi con da exit va wait, hang doi CFS phai sach (nr=0, lw=0)
+  /// Pha 3: Sau khi moi con da exit va wait, hang doi CFS phai sach (nr=0, lw=0)
   // va khop voi trang thai ban dau
-  if (invariant_ok && nr_after == 0 && lw_after == 0 &&
-      nr_before == nr_after && lw_before == lw_after) {
+  if (invariant_ok && nr_after == 0 && lw_after == 0 && nr_before == nr_after &&
+      lw_before == lw_after) {
     record("rq_invariants_fork_exit_setnice", 1, "");
   } else {
-    printf("rq_invariants FAIL: before=(nr=%d, lw=%lu), after=(nr=%d, lw=%lu)\n",
-           nr_before, lw_before, nr_after, lw_after);
+    printf(
+      "rq_invariants FAIL: before=(nr=%d, lw=%lu), after=(nr=%d, lw=%lu)\n",
+      nr_before, lw_before, nr_after, lw_after);
     record("rq_invariants_fork_exit_setnice", 0,
            "mat can bang nr_running hoac load_weight");
   }
