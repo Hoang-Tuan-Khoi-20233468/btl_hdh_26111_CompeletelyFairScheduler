@@ -106,6 +106,7 @@ extern uint64 sys_sync(void);
 extern uint64 sys_setnice(void);
 extern uint64 sys_getvruntime(void);
 extern uint64 sys_freepages(void);
+extern uint64 sys_getrqstats(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -136,6 +137,7 @@ static uint64 (*syscalls[])(void) = {
   [SYS_setnice] = sys_setnice,
   [SYS_getvruntime] = sys_getvruntime,
   [SYS_freepages] sys_freepages,
+  [SYS_getrqstats] sys_getrqstats,
   // clang-format on
 };
 

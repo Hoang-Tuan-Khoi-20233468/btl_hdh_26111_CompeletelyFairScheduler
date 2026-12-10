@@ -28,6 +28,7 @@ int sync(void);
 int setnice(int);
 uint64 getvruntime(void);
 int freepages(void);
+int getrqstats(int *, uint64 *);
 
 // ulib.c
 int stat(const char *, struct stat *);

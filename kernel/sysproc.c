@@ -133,3 +133,24 @@ sys_freepages(void)
 {
   return kfreepages();
 }
+
+uint64
+sys_getrqstats(void)
+{
+  uint64 nr_addr, weight_addr;
+  struct proc *p = myproc();
+
+  argaddr(0, &nr_addr);
+  argaddr(1, &weight_addr);
+
+  acquire(&cfs_rq.lock);
+  int nr = cfs_rq.nr_running;
+  uint64 lw = cfs_rq.load_weight;
+  release(&cfs_rq.lock);
+
+  if (copyout(p->pagetable, p->sz, nr_addr, (char *)&nr, sizeof(nr)) < 0)
+    return -1;
+  if (copyout(p->pagetable, p->sz, weight_addr, (char *)&lw, sizeof(lw)) < 0)
+    return -1;
+  return 0;
+}

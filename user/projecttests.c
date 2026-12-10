@@ -95,6 +95,125 @@ run_case(char *name, char **argv, char *expect, int want)
     record(name, 1, "");
 }
 
+static void
+test_rq_invariants(void)
+{
+  int nr_before = -1, nr_after = -1;
+  uint64 lw_before = 999, lw_after = 999;
+
+  if (getrqstats(&nr_before, &lw_before) < 0) {
+    record("rq_invariants_fork_exit_setnice", 0, "goi getrqstats that bai");
+    return;
+  }
+
+  // Pha 1: Tao 4 tien trinh con voi cac muc nice khac nhau de kiem tra luc dang chay
+  int nices[4] = {-5, 0, 5, 10};
+  int stop_pipe[2];
+  if (pipe(stop_pipe) < 0) {
+    record("rq_invariants_fork_exit_setnice", 0, "khong tao duoc pipe");
+    return;
+  }
+
+  for (int i = 0; i < 4; i++) {
+    int pid = fork();
+    if (pid < 0) {
+      record("rq_invariants_fork_exit_setnice", 0, "fork pha 1 that bai");
+      return;
+    }
+    if (pid == 0) {
+      close(stop_pipe[1]);
+      setnice(nices[i]);
+      // Chay CPU xen ke nhieu lan de nhay ra/vao cay CFS lien tuc
+      for (int k = 0; k < 5; k++) {
+        volatile int x = 0;
+        for (int j = 0; j < 5000000; j++)
+          x += j;
+        (void)x;
+        pause(1);
+      }
+      char c;
+      read(stop_pipe[0], &c, 1);
+      close(stop_pipe[0]);
+      exit(0);
+    }
+  }
+  close(stop_pipe[0]);
+
+  // Do nhieu lan khi he thong dang co tien trinh RUNNABLE va SLEEPING
+  int invariant_ok = 1;
+  for (int sample = 0; sample < 20; sample++) {
+    int nr = -1;
+    uint64 lw = 0;
+    if (getrqstats(&nr, &lw) < 0) {
+      invariant_ok = 0;
+      break;
+    }
+    // Bat bien cot loi:
+    // 1. nr_running khong bao gio am
+    // 2. Khi cay rong (nr == 0) thi load_weight phai bang 0
+    // 3. Khi cay co tien trinh (nr > 0) thi load_weight phai > 0 (weight min = 15)
+    if (nr < 0 || (nr == 0 && lw != 0) || (nr > 0 && lw < (uint64)nr * 15)) {
+      printf("rq_invariants FAIL tai mau %d: nr_running=%d, load_weight=%lu\n",
+             sample, nr, lw);
+      invariant_ok = 0;
+      break;
+    }
+    pause(1);
+  }
+
+  // Cho 4 tien trinh pha 1 ket thuc va thu don
+  write(stop_pipe[1], "XXXX", 4);
+  close(stop_pipe[1]);
+  for (int i = 0; i < 4; i++) {
+    wait(0);
+  }
+
+  // Pha 2: Chuoi fork -> setnice -> exit lien tiep 15 vong
+  int cycle_nices[3] = {-10, 0, 15};
+  for (int round = 0; round < 15 && invariant_ok; round++) {
+    for (int i = 0; i < 3; i++) {
+      int pid = fork();
+      if (pid < 0) {
+        invariant_ok = 0;
+        break;
+      }
+      if (pid == 0) {
+        setnice(cycle_nices[(i + round) % 3]);
+        volatile int x = 0;
+        for (int j = 0; j < 2000000; j++)
+          x += j;
+        (void)x;
+        setnice(cycle_nices[(i + round + 1) % 3]);
+        exit(0);
+      }
+    }
+    for (int i = 0; i < 3; i++) {
+      wait(0);
+    }
+  }
+
+  // Doi 2 ticks cho moi tien trinh vua exit duoc don sach
+  pause(2);
+
+  if (getrqstats(&nr_after, &lw_after) < 0) {
+    record("rq_invariants_fork_exit_setnice", 0, "goi getrqstats sau that bai");
+    return;
+  }
+
+  /// Pha 3: Sau khi moi con da exit va wait, hang doi CFS phai sach (nr=0, lw=0)
+  // va khop voi trang thai ban dau
+  if (invariant_ok && nr_after == 0 && lw_after == 0 && nr_before == nr_after &&
+      lw_before == lw_after) {
+    record("rq_invariants_fork_exit_setnice", 1, "");
+  } else {
+    printf(
+      "rq_invariants FAIL: before=(nr=%d, lw=%lu), after=(nr=%d, lw=%lu)\n",
+      nr_before, lw_before, nr_after, lw_after);
+    record("rq_invariants_fork_exit_setnice", 0,
+           "mat can bang nr_running hoac load_weight");
+  }
+}
+
 int
 main(void)
 {
@@ -125,6 +244,9 @@ main(void)
   run_case("cfsstress_58_hog", stress58, 0, 0);
   run_case("sharetest", sharetest, 0, 0);
   run_case("freetest", freetest, 0, 0);
+  run_case("sharetest", sharetest, 0, 0);
+  run_case("freetest", freetest, 0, 0);
+  test_rq_invariants();
 
   int after = freepages();
   if (before == after) {
