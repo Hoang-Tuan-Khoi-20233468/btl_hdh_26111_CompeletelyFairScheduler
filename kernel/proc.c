@@ -942,8 +942,7 @@ cfsdump(void)
   char *state;
 
   printk("\ncfs_rq: nr_running=%d load_weight=%d min_vruntime=%d\n",
-         (int)cfs_rq.nr_running,
-         (int)cfs_rq.load_weight,
+         (int)cfs_rq.nr_running, (int)cfs_rq.load_weight,
          (int)cfs_rq.min_vruntime);
   printk("pid state  nice weight vruntime slice name\n");
   for (p = proc; p < &proc[NPROC]; p++) {
@@ -953,8 +952,8 @@ cfsdump(void)
       state = states[p->state];
     else
       state = "???";
-    printk("%d %s %d %d %d %d %s\n", p->pid, state, p->nice,
-           (int)p->weight, (int)p->vruntime, (int)p->time_slice, p->name);
+    printk("%d %s %d %d %d %d %s\n", p->pid, state, p->nice, (int)p->weight,
+           (int)p->vruntime, (int)p->time_slice, p->name);
   }
   return (int)cfs_rq.nr_running;
 }

@@ -138,8 +138,8 @@ static uint64 (*syscalls[])(void) = {
   [SYS_setnice] = sys_setnice,
   [SYS_getvruntime] = sys_getvruntime,
   [SYS_cfsinfo] = sys_cfsinfo,
-  [SYS_freepages] sys_freepages,
-  [SYS_getrqstats] sys_getrqstats,
+  [SYS_freepages] = sys_freepages,
+  [SYS_getrqstats] = sys_getrqstats,
   // clang-format on
 };
 

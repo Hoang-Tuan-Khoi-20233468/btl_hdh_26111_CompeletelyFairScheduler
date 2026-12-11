@@ -10,10 +10,10 @@
 #include "kernel/stat.h"
 #include "user/user.h"
 
-#define NFORK 40
-#define NHOG 20
-#define NSLEEP 20
-#define SLEEP_TICKS 5
+#define NFORK          40
+#define NHOG           20
+#define NSLEEP         20
+#define SLEEP_TICKS    5
 #define MAX_WAKE_TICKS 100
 
 // In lý do thất bại, trả về 1 (mã thoát FAIL).
