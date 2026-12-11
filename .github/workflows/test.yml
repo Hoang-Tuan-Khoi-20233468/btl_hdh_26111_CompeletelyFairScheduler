@@ -10,7 +10,7 @@ jobs:
       - name: Install C Compiler
         run: sudo apt-get update && sudo apt-get install -y gcc
       - name: Run RB-Tree Unit Tests
-        run: make test_rbtree && ./test_rbtree
+        run: make TOOLPREFIX= test_rbtree && ./test_rbtree
 
   xv6-tests:
     needs: rbtree-unit-test
@@ -18,13 +18,24 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install -y gcc-riscv64-linux-gnu qemu-system-riscv expect
+        run: sudo apt-get update && sudo apt-get install -y gcc-riscv64-linux-gnu qemu-system-riscv expect bc clang-format
       - name: Compile and format check
         run: make fmt && git diff --exit-code
       - name: Build xv6
         run: make kernel/kernel fs.img
       - name: Make script executable
         run: chmod +x ci/run_xv6_test.sh
+      - name: Verify CI script fails when QEMU cannot start
+        run: |
+          if QEMU=/nonexistent-qemu ci/run_xv6_test.sh 1 "usertests -q" 10 "ALL TESTS PASSED"; then
+            echo "ERROR: run_xv6_test.sh unexpectedly succeeded when QEMU failed to start!"
+            exit 1
+          fi
+          echo "OK: run_xv6_test.sh failed as expected when QEMU could not start"
+      - name: Run projecttests at CPUS=1
+        run: ci/run_xv6_test.sh 1 "projecttests" 600 "ALL PROJECT TESTS PASSED"
+      - name: Run projecttests at CPUS=4
+        run: ci/run_xv6_test.sh 4 "projecttests" 600 "ALL PROJECT TESTS PASSED"
       - name: Run usertests at CPUS=1
         run: ci/run_xv6_test.sh 1 "usertests -q" 1200 "ALL TESTS PASSED"
       - name: Run usertests at CPUS=4
