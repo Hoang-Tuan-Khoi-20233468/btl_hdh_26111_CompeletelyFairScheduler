@@ -1,0 +1,4 @@
+main: 968a433 Merge pull request #27 from Hoang-Tuan-Khoi-20233468/khoi/week7-tests
+loop chay tren nhanh khoi/week7-tests f17b4df (cay thu muc giong main)
+CPUS=1: 10/10
+CPUS=4: 10/10

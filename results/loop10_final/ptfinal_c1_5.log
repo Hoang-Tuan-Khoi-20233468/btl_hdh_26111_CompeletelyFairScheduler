@@ -1,0 +1,119 @@
+==================================================
+Running test: make CPUS=1 qemu
+Command: projecttests
+Timeout: 900 seconds
+Expected Output: ALL PROJECT TESTS PASSED
+==================================================
+spawn make CPUS=1 qemu
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ projecttests
+ialloc: no inodes
+schedtest: nice phai nam trong [-20, 19]
+PASS schedtest_nice_ngoai_bien
+schedtest: can dung 2 gia tri nice
+PASS schedtest_thieu_gia_tri_nice
+usage: schedtest [N 1..50] [ticks] [nice x N]
+PASS schedtest_N_bang_0
+usage: schedtest [N 1..50] [ticks] [nice x N]
+PASS schedtest_N_bang_51
+usage: cfsstress [hogs 1..60] [ticks] [limit]
+PASS cfsstress_0_hog
+usage: cfsstress [hogs 1..60] [ticks] [limit]
+PASS cfsstress_61_hog
+usage: cfsstress [hogs 1..60] [ticks] [limit]
+PASS cfsstress_ticks_bang_0
+usage: cfsstress [hogs 1..60] [ticks] [limit]
+PASS cfsstress_limit_bang_0
+usage: sharetest [kich ban 0..1]
+PASS sharetest_kich_ban_sai
+usage: freetest [fork|sbrk]
+PASS freetest_tham_so_sai
+schedcheck: ca khong hop le: xyz
+PASS schedcheck_ca_khong_hop_le
+PASS schedcheck_wait_khong_con
+PASS schedcheck_fork_exit_wait
+PASS schedcheck_sleep_wakeup
+PASS schedcheck_vruntime_tang
+PASS schedcheck_kill_hogs
+=== 1. KIEM TRA BIEN SYSTEM CALL SETNICE ===
+[PASS] Nho hon bien duoi (-25): setnice(-25) -> -1
+[PASS] Sat ngoai bien duoi (-21): setnice(-21) -> -1
+[PASS] Sat ngoai bien tren (20): setnice(20) -> -1
+[PASS] Lon hon bien tren (100): setnice(100) -> -1
+[PASS] Tai bien duoi hop le (-20): setnice(-20) -> 0
+[PASS] Tai bien tren hop le (19): setnice(19) -> 0
+[PASS] Gia tri mac dinh (0): setnice(0) -> 0
+[PASS] Gia tri uu tien cao (-10): setnice(-10) -> 0
+[PASS] Gia tri uu tien thap (10): setnice(10) -> 0
+
+=== 2. KIEM TRA DELTA_VRUNTIME (-10 vs 0 vs +10) ===
+  -> nice = -10: vr_start = 192632, vr_end = 193504, delta_vr = 872 (ticks = 12)
+  -> nice = 0: vr_start = 192632, vr_end = 202872, delta_vr = 10240 (ticks = 16)
+  -> nice = 10: vr_start = 192632, vr_end = 287952, delta_vr = 95320 (ticks = 22)
+[PASS] delta_vruntime tang dung thu tu: 872 < 10240 < 95320
+
+=== 3. KIEM TRA SLEEPER ADJUSTMENT ===
+  -> Sleeper truoc khi ngu: vr = 287952
+  -> Sleeper sau khi day:   vr = 317648
+  -> CPU hog cung thoi diem: vr = 318672
+[PASS] Sleeper adjustment hoat dong dung (vruntime duoc keo sat mat bang chung)
+
+ALL TESTNICE CHECKS PASSED!
+PASS testnice
+cfsstress: hogs=1 forked=2 reaped=2 ticks=100 limit=10
+probe: samples=94 max_latency=1 avg_x10=10
+cfsstress: PASS
+PASS cfsstress_1_hog
+cfsstress: hogs=1 forked=2 reaped=2 ticks=100 limit=4
+probe: samples=94 max_latency=1 avg_x10=10
+cfsstress: PASS
+PASS cfsstress_1_hog_gioi_han_4
+cfsstress: hogs=5 forked=6 reaped=6 ticks=100 limit=10
+probe: samples=90 max_latency=1 avg_x10=10
+cfsstress: PASS
+PASS cfsstress_5_hog
+cfsstress: hogs=20 forked=21 reaped=21 ticks=100 limit=10
+probe: samples=59 max_latency=1 avg_x10=10
+cfsstress: PASS
+PASS cfsstress_20_hog
+cfsstress: hogs=40 forked=41 reaped=41 ticks=200 limit=10
+probe: samples=120 max_latency=1 avg_x10=10
+cfsstress: PASS
+PASS cfsstress_40_hog
+cfsstress: hogs=50 forked=51 reaped=51 ticks=300 limit=10
+probe: samples=200 max_latency=1 avg_x10=10
+cfsstress: PASS
+PASS cfsstress_50_hog
+cfsstress: hogs=58 forked=59 reaped=59 ticks=300 limit=10
+probe: samples=184 max_latency=1 avg_x10=10
+cfsstress: PASS
+PASS cfsstress_58_hog
+PASS share_0_0_0_5_5_5 sai so lon nhat 0.7%
+PASS sharetest_0_0_0_5_5_5
+PASS share_m5_m5_m5_0_0_0 sai so lon nhat 1.3%
+PASS sharetest_m5_m5_m5_0_0_0
+PASS leak_fork before=32515 after=32515
+PASS freetest_fork
+PASS leak_sbrk before=32515 after=32515
+PASS freetest_sbrk
+slicetest: detected ncpu=1 (target n=3, mingran n=11)
+slicetest target_latency: nprocs=3 samples=14 avg=4.0 min=4 max=4 ticks
+PASS target_latency (avg=4.0 ticks)
+slicetest min_granularity: nprocs=11 samples=28 avg=2.0 min=2 max=2 ticks
+PASS min_granularity (avg=2.0 ticks)
+PASS slice_scaling (target 4.0 > mingran 2.0)
+ALL SLICETEST CHECKS PASSED
+PASS slicetest
+PASS rq_invariants_fork_exit_setnice
+PASS leak_check_ca_bo_test
+ialloc: no inodes
+inode_leak: truoc=167 sau=167
+PASS leak_inode_ca_bo_test
+projecttests: 32 ca, 0 FAIL
+ALL PROJECT TESTS PASSED
+QEMU: Terminated
+>>> TEST PASSED!
