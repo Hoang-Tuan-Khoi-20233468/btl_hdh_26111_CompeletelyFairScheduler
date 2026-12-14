@@ -115,53 +115,39 @@ static uint64
 cfs_calc_slice(struct proc *p)
 {
   uint64 nr = cfs_rq.nr_running + 1;
+  uint64 period = SCHED_LATENCY;
 
-  uint64 period = TARGET_LATENCY;
-
-  if (nr * MIN_GRANULARITY > period)
-    period = nr * MIN_GRANULARITY;
+  if (nr * SCHED_MIN_GRAN > period)
+    period = nr * SCHED_MIN_GRAN;
 
   uint64 total_weight = cfs_rq.load_weight + p->weight;
-
   if (total_weight == 0)
-    return MIN_GRANULARITY;
+    return SCHED_MIN_GRAN;
 
   uint64 slice = period * p->weight / total_weight;
-
-  if (slice < MIN_GRANULARITY)
-    slice = MIN_GRANULARITY;
+  if (slice < SCHED_MIN_GRAN)
+    slice = SCHED_MIN_GRAN;
 
   return slice;
 }
+
 // Gọi mỗi tick sau update_vruntime(). 1 = p nên nhường CPU.
 int
 cfs_should_resched(struct proc *p)
 {
-  struct rb_node *min;
-  int should_resched = 0;
+  uint64 nr;
 
   if (p == 0 || p->state != RUNNING)
     return 0;
 
   acquire(&cfs_rq.lock);
-
-  min = rb_min(&cfs_rq);
-
-  if (min != 0) {
-    // Tiến trình trong hàng đợi có vruntime nhỏ hơn
-    // tiến trình đang chạy.
-    if (min->vruntime < p->vruntime) {
-      should_resched = 1;
-    }
-    // Nếu không, kiểm tra time slice.
-    else if (p->runtime_ticks - p->start_tick >= p->time_slice) {
-      should_resched = 1;
-    }
-  }
-
+  nr = cfs_rq.nr_running;
   release(&cfs_rq.lock);
 
-  return should_resched;
+  if (nr == 0)
+    return 0;
+
+  return (p->runtime_ticks - p->start_tick) >= p->time_slice;
 }
 void
 proc_mapstacks(pagetable_t kpgtbl)

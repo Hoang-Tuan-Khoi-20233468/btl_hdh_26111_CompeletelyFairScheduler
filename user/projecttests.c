@@ -231,6 +231,7 @@ main(void)
   char *stress58[] = {"cfsstress", "58", "300", "10", 0};
   char *freetest[] = {"freetest", 0};
   char *sharetest[] = {"sharetest", 0};
+  char *slicetest[] = {"slicetest", 0};
 
   int before = freepages();
 
@@ -246,6 +247,7 @@ main(void)
   run_case("freetest", freetest, 0, 0);
   run_case("sharetest", sharetest, 0, 0);
   run_case("freetest", freetest, 0, 0);
+  run_case("slicetest", slicetest, "ALL SLICETEST CHECKS PASSED", 0);
   test_rq_invariants();
 
   int after = freepages();
