@@ -133,11 +133,22 @@ run_scenario(struct scenario *s)
 }
 
 int
-main(void)
+main(int argc, char *argv[])
 {
   int ok = 1;
+  int only = -1;
 
-  for (int i = 0; i < NSCEN; i++)
+  if (argc > 1) {
+    only = atoi(argv[1]);
+    if (only < 0 || only >= NSCEN) {
+      fprintf(2, "usage: sharetest [kich ban 0..%d]\n", NSCEN - 1);
+      exit(1);
+    }
+  }
+  for (int i = 0; i < NSCEN; i++) {
+    if (only >= 0 && i != only)
+      continue;
     ok &= run_scenario(&scen[i]);
+  }
   exit(ok ? 0 : 1);
 }

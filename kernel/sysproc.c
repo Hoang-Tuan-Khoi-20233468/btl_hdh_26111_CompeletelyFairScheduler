@@ -154,3 +154,9 @@ sys_getrqstats(void)
     return -1;
   return 0;
 }
+
+uint64
+sys_cfsinfo(void)
+{
+  return cfsdump();
+}

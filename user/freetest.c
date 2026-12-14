@@ -70,11 +70,20 @@ leak_sbrk(void)
 }
 
 int
-main(void)
+main(int argc, char *argv[])
 {
   int ok = 1;
 
-  ok &= leak_fork();
-  ok &= leak_sbrk();
+  if (argc == 1) {
+    ok &= leak_fork();
+    ok &= leak_sbrk();
+  } else if (strcmp(argv[1], "fork") == 0) {
+    ok = leak_fork();
+  } else if (strcmp(argv[1], "sbrk") == 0) {
+    ok = leak_sbrk();
+  } else {
+    fprintf(2, "usage: freetest [fork|sbrk]\n");
+    exit(1);
+  }
   exit(ok ? 0 : 1);
 }

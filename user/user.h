@@ -29,6 +29,7 @@ int setnice(int);
 uint64 getvruntime(void);
 int freepages(void);
 int getrqstats(int *, uint64 *);
+int cfsinfo(void);
 
 // ulib.c
 int stat(const char *, struct stat *);
