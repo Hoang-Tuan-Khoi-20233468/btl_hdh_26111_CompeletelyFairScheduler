@@ -147,6 +147,10 @@ cfs_should_resched(struct proc *p)
   if (nr == 0)
     return 0;
 
+  // Có tiến trình vừa thức dậy với vruntime thấp hơn hẳn: nhường ngay.
+  if (p->need_resched)
+    return 1;
+
   return (p->runtime_ticks - p->start_tick) >= p->time_slice;
 }
 void
@@ -312,6 +316,7 @@ found:
   p->start_tick = 0;
   p->runtime_ticks = 0;
   p->time_slice = 0;
+  p->need_resched = 0;
   rb_node_init(&p->cfs_node, p);
   p->cfs_node.pid = p->pid;
   p->cfs_node.vruntime = p->vruntime;
@@ -344,6 +349,7 @@ freeproc(struct proc *p)
   p->start_tick = 0;
   p->runtime_ticks = 0;
   p->time_slice = 0;
+  p->need_resched = 0;
   if (p->cfs_node.on_rq)
     panic("freeproc: con trong cay");
   rb_node_init(&p->cfs_node, 0);
@@ -651,6 +657,7 @@ scheduler(void)
       cfs_rq.load_weight -= p->weight;
       p->time_slice = cfs_calc_slice(p);
       p->start_tick = p->runtime_ticks;
+      p->need_resched = 0;
 
       p->state = RUNNING;
       update_min_vruntime(p);
@@ -771,6 +778,30 @@ sleep(void)
 }
 
 // Wake up all processes sleeping on channel chan.
+// Gọi khi đang giữ p->lock, sau khi p vừa được đưa vào cây do thức dậy.
+// Nếu có tiến trình đang chạy mà vruntime lớn hơn p quá WAKEUP_GRAN thì đặt cờ
+// need_resched cho tiến trình lớn nhất đó; nó nhường CPU ở ngắt đồng hồ kế tiếp.
+// Chỉ ghi cờ, không lấy thêm khoá. Đọc state và vruntime của tiến trình khác
+// không có khoá: sai lệch tối đa chỉ gây một lần nhường thừa.
+static void
+cfs_check_wakeup_preempt(struct proc *p)
+{
+  struct proc *victim = 0;
+  uint64 worst = p->vruntime + WAKEUP_GRAN;
+
+  for (int i = 0; i < NCPU; i++) {
+    struct proc *r = cpus[i].proc;
+    if (r == 0 || r == p || r->state != RUNNING)
+      continue;
+    if (r->vruntime > worst) {
+      worst = r->vruntime;
+      victim = r;
+    }
+  }
+  if (victim)
+    victim->need_resched = 1;
+}
+
 void
 wakeup(void *chan)
 {
@@ -797,6 +828,7 @@ wakeup(void *chan)
 
         p->state = RUNNABLE;
         cfs_enqueue(p);
+        cfs_check_wakeup_preempt(p);
       }
     }
     release(&p->lock);

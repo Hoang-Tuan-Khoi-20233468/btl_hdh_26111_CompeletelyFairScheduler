@@ -270,6 +270,7 @@ main(void)
   // được chạy lần đầu sau khi mọi hog đã bắt đầu.
   char *testnice[] = {"testnice", 0};
   char *stress1[] = {"cfsstress", "1", "100", "10", 0};
+  char *stress1t[] = {"cfsstress", "1", "100", "4", 0};
   char *stress5[] = {"cfsstress", "5", "100", "10", 0};
   char *stress20[] = {"cfsstress", "20", "100", "10", 0};
   char *stress40[] = {"cfsstress", "40", "200", "10", 0};
@@ -307,6 +308,7 @@ main(void)
   run_case("schedcheck_kill_hogs", chk_kill, 0, 0);
   run_case("testnice", testnice, "ALL TESTNICE CHECKS PASSED", 0);
   run_case("cfsstress_1_hog", stress1, 0, 0);
+  run_case("cfsstress_1_hog_gioi_han_4", stress1t, 0, 0);
   run_case("cfsstress_5_hog", stress5, 0, 0);
   run_case("cfsstress_20_hog", stress20, 0, 0);
   run_case("cfsstress_40_hog", stress40, 0, 0);
