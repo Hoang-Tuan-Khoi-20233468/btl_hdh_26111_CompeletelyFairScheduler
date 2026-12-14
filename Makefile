@@ -218,3 +218,8 @@ fmt:
 test_rbtree: tests/test_rbtree.c kernel/rbtree.c kernel/rbtree.h
 	gcc -std=gnu11 -Wall -Werror -g -fsanitize=address,undefined -I. -Ikernel \
 	    -o test_rbtree tests/test_rbtree.c kernel/rbtree.c
+
+.PHONY: test
+test:
+	ci/run_xv6_test.sh 1 "projecttests" 900 "ALL PROJECT TESTS PASSED"
+	ci/run_xv6_test.sh 4 "projecttests" 900 "ALL PROJECT TESTS PASSED"

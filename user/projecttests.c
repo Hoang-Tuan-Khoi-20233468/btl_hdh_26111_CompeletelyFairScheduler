@@ -6,6 +6,7 @@
 // Dòng cuối: "ALL PROJECT TESTS PASSED" nếu không ca nào FAIL.
 #include "kernel/types.h"
 #include "kernel/stat.h"
+#include "kernel/fcntl.h"
 #include "user/user.h"
 
 #define OUTBUF 4096
@@ -214,6 +215,40 @@ test_rq_invariants(void)
   }
 }
 
+// Đếm số inode còn tạo được: tạo file rỗng đến khi hết inode, rồi xoá hết.
+// Gọi ở đầu và cuối bộ test; hai giá trị phải bằng nhau.
+static void
+inode_name(char *name, int n)
+{
+  name[0] = 'i';
+  name[1] = 'n';
+  name[2] = '0' + (n / 100) % 10;
+  name[3] = '0' + (n / 10) % 10;
+  name[4] = '0' + n % 10;
+  name[5] = 0;
+}
+
+static int
+inode_count(void)
+{
+  char name[8];
+  int n = 0;
+
+  while (n < 999) {
+    inode_name(name, n);
+    int fd = open(name, O_CREATE | O_RDWR);
+    if (fd < 0)
+      break;
+    close(fd);
+    n++;
+  }
+  for (int i = 0; i < n; i++) {
+    inode_name(name, i);
+    unlink(name);
+  }
+  return n;
+}
+
 int
 main(void)
 {
@@ -252,6 +287,7 @@ main(void)
   char *slicetest[] = {"slicetest", 0};
 
   int before = freepages();
+  int ino_before = inode_count();
 
   run_case("schedtest_nice_ngoai_bien", bad_nice, 0, 1);
   run_case("schedtest_thieu_gia_tri_nice", bad_count, 0, 1);
@@ -290,6 +326,13 @@ main(void)
     printf("leak_check: before=%d after=%d\n", before, after);
     record("leak_check_ca_bo_test", 0, "so trang trong khac nhau");
   }
+
+  int ino_after = inode_count();
+  printf("inode_leak: truoc=%d sau=%d\n", ino_before, ino_after);
+  if (ino_before > 0 && ino_before < 999 && ino_before == ino_after)
+    record("leak_inode_ca_bo_test", 1, "");
+  else
+    record("leak_inode_ca_bo_test", 0, "so inode trong khac nhau");
 
   printf("projecttests: %d ca, %d FAIL\n", total, failed);
   if (failed == 0) {
